@@ -1,36 +1,239 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sistem Informasi Pengelolaan Kas Masuk dan Kas Keluar RA Hikmatul Muqoronah
 
-## Getting Started
+## Deskripsi Aplikasi
 
-First, run the development server:
+Sistem Informasi Pengelolaan Kas Masuk dan Kas Keluar merupakan aplikasi berbasis web yang digunakan untuk membantu pengelolaan keuangan pada RA Hikmatul Muqoronah. Aplikasi ini memudahkan admin dalam mencatat transaksi kas masuk dan kas keluar, mengelola kategori transaksi, melihat laporan keuangan, serta melakukan pencarian dan penyaringan data transaksi.
+
+Aplikasi ini dibangun menggunakan Next.js sebagai framework frontend dan backend, PostgreSQL sebagai database, serta Tailwind CSS untuk tampilan antarmuka.
+
+---
+
+## Teknologi yang Digunakan
+
+- Next.js
+- React.js
+- TypeScript
+- Tailwind CSS
+- PostgreSQL
+- Node.js
+
+---
+
+## Fitur
+
+### Dashboard
+- Menampilkan saldo kas terkini
+- Menampilkan ringkasan kas masuk
+- Menampilkan ringkasan kas keluar
+
+### Kas Masuk
+- Tambah data kas masuk
+- Edit data kas masuk
+- Hapus data kas masuk
+- Pencarian data
+- Pagination
+
+### Kas Keluar
+- Tambah data kas keluar
+- Edit data kas keluar
+- Hapus data kas keluar
+- Pencarian data
+- Pagination
+
+### Laporan Kas
+- Menampilkan seluruh transaksi
+- Filter berdasarkan tanggal
+- Filter berdasarkan kategori
+- Filter berdasarkan jenis transaksi
+- Pencarian transaksi
+- Export PDF
+- Export Excel
+
+---
+
+# Struktur Database
+
+Database menggunakan PostgreSQL.
+
+Relasi tabel:
+
+- kategori_masuk → kas_masuk
+- kategori_keluar → kas_keluar
+
+---
+
+# Cara Menjalankan Aplikasi
+
+## 1. Clone Repository
+
+```bash
+git clone https://github.com/HildaHuliatus/uas_pemweb2.git
+```
+
+Masuk ke folder project
+
+```bash
+cd uas_pemweb2
+```
+
+---
+
+## 2. Install Dependency
+
+```bash
+npm install
+```
+
+---
+
+## 3. Buat Database PostgreSQL
+
+-- =====================================
+-- TABLE USERS
+-- =====================================
+
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    nama VARCHAR(100) NOT NULL,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    role VARCHAR(20) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- =====================================
+-- TABLE KATEGORI MASUK
+-- =====================================
+
+CREATE TABLE kategori_masuk (
+    id SERIAL PRIMARY KEY,
+    nama_kategori VARCHAR(100) NOT NULL
+);
+
+-- =====================================
+-- TABLE KATEGORI KELUAR
+-- =====================================
+
+CREATE TABLE kategori_keluar (
+    id SERIAL PRIMARY KEY,
+    nama_kategori VARCHAR(100) NOT NULL
+);
+
+-- =====================================
+-- TABLE KAS MASUK
+-- =====================================
+
+CREATE TABLE kas_masuk (
+    id SERIAL PRIMARY KEY,
+    tanggal DATE NOT NULL,
+    kategori_id INTEGER NOT NULL,
+    sumber VARCHAR(150) NOT NULL,
+    jumlah NUMERIC(15,2) NOT NULL,
+    keterangan TEXT,
+    created_by INTEGER NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_kas_masuk_kategori
+        FOREIGN KEY (kategori_id)
+        REFERENCES kategori_masuk(id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
+
+    CONSTRAINT fk_kas_masuk_user
+        FOREIGN KEY (created_by)
+        REFERENCES users(id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
+);
+
+-- =====================================
+-- TABLE KAS KELUAR
+-- =====================================
+
+CREATE TABLE kas_keluar (
+    id SERIAL PRIMARY KEY,
+    tanggal DATE NOT NULL,
+    kategori_id INTEGER NOT NULL,
+    penerima VARCHAR(150) NOT NULL,
+    jumlah NUMERIC(15,2) NOT NULL,
+    keterangan TEXT,
+    created_by INTEGER NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_kas_keluar_kategori
+        FOREIGN KEY (kategori_id)
+        REFERENCES kategori_keluar(id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
+
+    CONSTRAINT fk_kas_keluar_user
+        FOREIGN KEY (created_by)
+        REFERENCES users(id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
+);
+
+---
+
+## 4. Konfigurasi Environment
+
+Buat file
+
+```
+.env.local
+```
+
+Isi dengan konfigurasi database PostgreSQL.
+
+Contoh:
+
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=UAS
+DB_USER=postgres
+DB_PASSWORD=hilda
+
+Sesuaikan:
+
+- username PostgreSQL
+- password PostgreSQL
+- nama database
+
+---
+
+## 5. Jalankan Aplikasi
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Aplikasi akan berjalan pada : http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Akun Login
 
-## Learn More
+Contoh akun:
 
-To learn more about Next.js, take a look at the following resources:
+Username : admin
+Password : admin123
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Struktur Folder
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+app/
+components/
+lib/
+public/
+README.md
+package.json
+```
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Developer
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Nama : Hilda Huliatus Sa'diyah
+
+Mata Kuliah : Pemrograman Web 2
+
+Universitas Teknologi Bandung
